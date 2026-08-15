@@ -55,7 +55,7 @@ import {
   Dumbbell, HeartPulse, CalendarDays, BarChart3, Flame,
   Plus, Trash2, Check, X, ChevronLeft, ChevronRight, Target, Timer,
   Upload, Watch, Info, ClipboardList, ListChecks,
-  Scale, Ruler, TrendingUp, TrendingDown,
+  Scale, Ruler, TrendingUp, TrendingDown, BookOpen, Search,
 } from "lucide-react";
 
 /* ---------- design tokens ---------- */
@@ -75,8 +75,76 @@ const C = {
   gold: "#F5C451",
 };
 
-const STRENGTH_PRESETS = ["卧推", "深蹲", "硬拉", "肩推", "杠铃划船", "引体向上", "高位下拉", "腿举", "二头弯举", "三头下压"];
-const CARDIO_PRESETS = ["跑步", "单车", "椭圆机", "游泳", "划船机", "跳绳", "爬楼机", "快走"];
+/* ---------- muscle groups ---------- */
+const GROUPS = [
+  { k: "chest", label: "胸", emoji: "🫧", color: "#FF7A45" },
+  { k: "back", label: "背", emoji: "🔻", color: "#5AA9FF" },
+  { k: "legs", label: "腿臀", emoji: "🦵", color: "#B07CFF" },
+  { k: "shoulder", label: "肩", emoji: "🔺", color: "#F5C451" },
+  { k: "arm", label: "手臂", emoji: "💪", color: "#2FC7C0" },
+  { k: "core", label: "核心", emoji: "🌀", color: "#FF6F9C" },
+];
+const groupOf = (k) => GROUPS.find((g) => g.k === k) || { k: "other", label: "其他", emoji: "🏋️", color: "#8E97A6" };
+
+/* ---------- exercise library ---------- */
+const EXERCISES = [
+  // 胸
+  { name: "杠铃卧推", g: "chest", emoji: "🏋️", eq: "杠铃", m: "胸大肌 · 三头 · 前束", cue: "肩胛后收下沉，杠铃触胸略停再推起" },
+  { name: "哑铃卧推", g: "chest", emoji: "🏋️", eq: "哑铃", m: "胸大肌 · 三头", cue: "哑铃下放到胸两侧，感受胸部拉伸" },
+  { name: "上斜卧推", g: "chest", emoji: "📈", eq: "杠铃", m: "上胸 · 前束", cue: "椅背 30–45°，针对上胸" },
+  { name: "俯卧撑", g: "chest", emoji: "🤸", eq: "自重", m: "胸 · 三头 · 核心", cue: "身体成直线，肘约 45°，胸贴近地面" },
+  { name: "哑铃飞鸟", g: "chest", emoji: "🕊️", eq: "哑铃", m: "胸大肌", cue: "微屈肘固定，画弧下放再夹起" },
+  { name: "器械夹胸", g: "chest", emoji: "🦋", eq: "器械", m: "胸大肌", cue: "顶峰挤压胸部一秒" },
+  { name: "双杠臂屈伸", g: "chest", emoji: "🅿️", eq: "自重", m: "下胸 · 三头", cue: "身体略前倾练胸，直立练三头" },
+  // 背
+  { name: "硬拉", g: "back", emoji: "🏋️", eq: "杠铃", m: "后链 · 竖脊肌 · 臀腿", cue: "杠铃贴腿，脊柱中立，髋发力起身" },
+  { name: "引体向上", g: "back", emoji: "🧗", eq: "自重", m: "背阔肌 · 二头", cue: "肩胛先下沉再拉，胸口找杠" },
+  { name: "高位下拉", g: "back", emoji: "⬇️", eq: "器械", m: "背阔肌", cue: "拉到锁骨附近，肘向下向后" },
+  { name: "杠铃划船", g: "back", emoji: "🚣", eq: "杠铃", m: "背中部 · 背阔", cue: "上身前倾约 45°，拉向下腹" },
+  { name: "坐姿划船", g: "back", emoji: "🚣", eq: "器械", m: "背中部", cue: "挺胸收肩胛，别靠惯性后仰" },
+  { name: "单臂哑铃划船", g: "back", emoji: "💪", eq: "哑铃", m: "背阔肌", cue: "单手撑凳，肘贴身拉到腰侧" },
+  { name: "直臂下压", g: "back", emoji: "⬇️", eq: "绳索", m: "背阔肌", cue: "手臂伸直，用背把绳压到大腿前" },
+  // 腿臀
+  { name: "深蹲", g: "legs", emoji: "🏋️", eq: "杠铃", m: "股四头 · 臀", cue: "髋膝同时下蹲，膝盖对齐脚尖" },
+  { name: "罗马尼亚硬拉", g: "legs", emoji: "🦵", eq: "杠铃", m: "腘绳肌 · 臀", cue: "微屈膝，屈髋后送，背挺直" },
+  { name: "腿举", g: "legs", emoji: "🦿", eq: "器械", m: "股四头 · 臀", cue: "脚放踏板中部，别锁死膝盖" },
+  { name: "弓步蹲", g: "legs", emoji: "🚶", eq: "哑铃", m: "股四 · 臀", cue: "前膝不超脚尖，重心居中下沉" },
+  { name: "臀桥/臀推", g: "legs", emoji: "🍑", eq: "杠铃", m: "臀大肌", cue: "顶端夹臀，别用腰过度反弓" },
+  { name: "保加利亚分腿蹲", g: "legs", emoji: "🦵", eq: "哑铃", m: "股四 · 臀", cue: "后脚搭凳，重心压在前腿" },
+  { name: "腿屈伸", g: "legs", emoji: "🦿", eq: "器械", m: "股四头", cue: "顶端停一秒挤压股四" },
+  { name: "腿弯举", g: "legs", emoji: "🦿", eq: "器械", m: "腘绳肌", cue: "缓慢离心，别甩" },
+  { name: "提踵", g: "legs", emoji: "🦶", eq: "器械", m: "小腿", cue: "顶端充分踮起，底部充分拉伸" },
+  // 肩
+  { name: "站姿肩推", g: "shoulder", emoji: "🏋️", eq: "杠铃", m: "三角肌 · 三头", cue: "收紧核心，推起时头略前送" },
+  { name: "哑铃肩推", g: "shoulder", emoji: "🏋️", eq: "哑铃", m: "三角肌", cue: "手肘不过度外张，稳定推起" },
+  { name: "侧平举", g: "shoulder", emoji: "🙆", eq: "哑铃", m: "三角肌中束", cue: "小重量，微屈肘举到肩高" },
+  { name: "面拉", g: "shoulder", emoji: "🎣", eq: "绳索", m: "后束 · 上背", cue: "拉向面部，外旋打开肩" },
+  { name: "前平举", g: "shoulder", emoji: "🙋", eq: "哑铃", m: "三角肌前束", cue: "举到与肩同高即可" },
+  // 手臂
+  { name: "杠铃弯举", g: "arm", emoji: "💪", eq: "杠铃", m: "肱二头肌", cue: "大臂夹紧不晃，顶峰收缩" },
+  { name: "哑铃弯举", g: "arm", emoji: "💪", eq: "哑铃", m: "肱二头肌", cue: "可交替，离心慢放" },
+  { name: "锤式弯举", g: "arm", emoji: "🔨", eq: "哑铃", m: "肱肌 · 前臂", cue: "掌心相对，练手臂厚度" },
+  { name: "三头下压", g: "arm", emoji: "⬇️", eq: "绳索", m: "肱三头肌", cue: "大臂固定贴身，底部展开绳" },
+  { name: "窄距卧推", g: "arm", emoji: "🏋️", eq: "杠铃", m: "肱三头 · 胸", cue: "握距略窄于肩，肘贴身" },
+  { name: "集中弯举", g: "arm", emoji: "💪", eq: "哑铃", m: "肱二头肌", cue: "肘抵大腿内侧，孤立收缩" },
+  // 核心
+  { name: "平板支撑", g: "core", emoji: "🧘", eq: "自重", m: "核心", cue: "身体成直线，收紧腹和臀" },
+  { name: "卷腹", g: "core", emoji: "🌀", eq: "自重", m: "腹直肌", cue: "用腹部卷起，别用脖子拉" },
+  { name: "悬垂举腿", g: "core", emoji: "🦵", eq: "自重", m: "下腹", cue: "卷骨盆抬腿，减少摆动" },
+  { name: "俄罗斯转体", g: "core", emoji: "🔄", eq: "自重", m: "腹斜肌", cue: "转体带动躯干，别只甩手" },
+  { name: "死虫", g: "core", emoji: "🐛", eq: "自重", m: "核心稳定", cue: "对侧手脚伸展，腰贴地面" },
+];
+const findExercise = (n) => EXERCISES.find((e) => e.name === n);
+
+/* ---------- cardio types ---------- */
+const CARDIO_LIST = [
+  { name: "跑步", emoji: "🏃" }, { name: "快走", emoji: "🚶" }, { name: "爬坡走", emoji: "⛰️" },
+  { name: "单车", emoji: "🚴" }, { name: "动感单车", emoji: "🚲" }, { name: "椭圆机", emoji: "🌀" },
+  { name: "划船机", emoji: "🚣" }, { name: "游泳", emoji: "🏊" }, { name: "跳绳", emoji: "🪢" },
+  { name: "登山机", emoji: "🪜" }, { name: "爬楼机", emoji: "🧗" }, { name: "徒步", emoji: "🥾" },
+  { name: "HIIT", emoji: "⚡" }, { name: "搏击操", emoji: "🥊" },
+];
+const cardioEmoji = (n) => (CARDIO_LIST.find((c) => c.name === n) || { emoji: "❤️" }).emoji;
 
 /* ---------- coaching program (减脂 · 回归期 · 时间不固定) ---------- */
 const PROGRAM = {
@@ -282,9 +350,12 @@ function App() {
 
   const [logDate, setLogDate] = useState(todayStr());
   const goLogOn = (date) => { setLogDate(date); setTab("log"); };
+  const [logPreset, setLogPreset] = useState(null);
+  const startLog = (ex) => { setLogPreset({ ...ex, _t: Date.now() }); setTab("log"); };
 
   const TABS = [
     { k: "log", label: "记录", icon: Dumbbell },
+    { k: "library", label: "动作", icon: BookOpen },
     { k: "cal", label: "日历", icon: CalendarDays },
     { k: "plan", label: "计划", icon: Target },
     { k: "program", label: "方案", icon: ClipboardList },
@@ -326,7 +397,8 @@ function App() {
           </div>
         </header>
 
-        {tab === "log" && <LogTab logDate={logDate} setLogDate={setLogDate} records={records} addRecord={addRecord} importRecords={importRecords} delRecord={delRecord} />}
+        {tab === "log" && <LogTab logDate={logDate} setLogDate={setLogDate} records={records} addRecord={addRecord} importRecords={importRecords} delRecord={delRecord} preset={logPreset} />}
+        {tab === "library" && <LibraryTab startLog={startLog} />}
         {tab === "cal" && <CalTab records={records} plans={plans} goLogOn={goLogOn} delRecord={delRecord} />}
         {tab === "plan" && <PlanTab plans={plans} addPlan={addPlan} togglePlan={togglePlan} togglePlanItem={togglePlanItem} delPlan={delPlan} />}
         {tab === "program" && <ProgramTab addPlan={addPlan} setTab={setTab} />}
@@ -341,12 +413,12 @@ function App() {
             const on = tab === t.k;
             return (
               <button key={t.k} onClick={() => setTab(t.k)} style={{
-                flex: 1, background: "none", border: "none", cursor: "pointer", padding: "10px 0 14px",
+                flex: 1, background: "none", border: "none", cursor: "pointer", padding: "9px 0 13px",
                 display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
                 color: on ? C.text : C.faint, transition: "color .15s",
               }}>
-                <t.icon size={20} color={on ? C.strength : C.faint} strokeWidth={on ? 2.4 : 2} />
-                <span style={{ fontSize: 11, fontWeight: on ? 700 : 500 }}>{t.label}</span>
+                <t.icon size={19} color={on ? C.strength : C.faint} strokeWidth={on ? 2.4 : 2} />
+                <span style={{ fontSize: 10.5, fontWeight: on ? 700 : 500 }}>{t.label}</span>
               </button>
             );
           })}
@@ -422,9 +494,10 @@ function ImportCard({ records, importRecords }) {
 }
 
 /* ================= LOG TAB ================= */
-function LogTab({ logDate, setLogDate, records, addRecord, importRecords, delRecord }) {
+function LogTab({ logDate, setLogDate, records, addRecord, importRecords, delRecord, preset }) {
   const [mode, setMode] = useState("strength");
   const dayRecords = records.filter((r) => r.date === logDate);
+  useEffect(() => { if (preset) setMode("strength"); }, [preset]);
 
   return (
     <div className="fade">
@@ -436,7 +509,7 @@ function LogTab({ logDate, setLogDate, records, addRecord, importRecords, delRec
           <ModeBtn active={mode === "cardio"} onClick={() => setMode("cardio")} icon={HeartPulse} label="有氧" color={C.cardio} />
         </div>
         {mode === "strength"
-          ? <StrengthForm onAdd={(r) => addRecord({ ...r, date: logDate })} />
+          ? <StrengthForm onAdd={(r) => addRecord({ ...r, date: logDate })} preset={preset} />
           : <CardioForm onAdd={(r) => addRecord({ ...r, date: logDate })} />}
       </Section>
 
@@ -461,9 +534,21 @@ const ModeBtn = ({ active, onClick, icon: Icon, label, color }) => (
   </button>
 );
 
-function StrengthForm({ onAdd }) {
+function StrengthForm({ onAdd, preset }) {
   const [name, setName] = useState("");
+  const [group, setGroup] = useState(null);
+  const [bw, setBw] = useState(false);
+  const [filter, setFilter] = useState("all");
   const [sets, setSets] = useState([{ weight: "", reps: "" }, { weight: "", reps: "" }, { weight: "", reps: "" }]);
+
+  // apply a preset coming from the library
+  useEffect(() => {
+    if (!preset) return;
+    setName(preset.name); setGroup(preset.g); setBw(preset.eq === "自重"); setFilter(preset.g || "all");
+  }, [preset && preset._t]);
+
+  const pickExercise = (e) => { setName(e.name); setGroup(e.g); setBw(e.eq === "自重"); };
+  const onType = (v) => { setName(v); const hit = findExercise(v.trim()); if (hit) { setGroup(hit.g); setBw(hit.eq === "自重"); } };
 
   const upd = (i, k, v) => setSets((p) => p.map((s, j) => j === i ? { ...s, [k]: v } : s));
   const addSet = () => setSets((p) => [...p, { weight: p.length ? p[p.length - 1].weight : "", reps: "" }]);
@@ -472,26 +557,57 @@ function StrengthForm({ onAdd }) {
   const submit = () => {
     const clean = sets.filter((s) => s.weight !== "" || s.reps !== "").map((s) => ({ weight: +s.weight || 0, reps: +s.reps || 0 }));
     if (!name.trim() || clean.length === 0) return;
-    onAdd({ kind: "strength", exercise: name.trim(), sets: clean });
-    setName(""); setSets([{ weight: "", reps: "" }, { weight: "", reps: "" }, { weight: "", reps: "" }]);
+    onAdd({ kind: "strength", exercise: name.trim(), g: group || "other", bw, sets: clean });
+    setName(""); setGroup(null); setBw(false); setSets([{ weight: "", reps: "" }, { weight: "", reps: "" }, { weight: "", reps: "" }]);
   };
+
+  const list = EXERCISES.filter((e) => filter === "all" || e.g === filter);
 
   return (
     <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 14 }}>
-      <input value={name} onChange={(e) => setName(e.target.value)} placeholder="动作名称，如 卧推" className="txt" />
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, margin: "10px 0 4px" }}>
-        {STRENGTH_PRESETS.map((p) => (
-          <button key={p} onClick={() => setName(p)} className="chip" style={{ borderColor: name === p ? C.strength : C.line, color: name === p ? C.strength : C.sub }}>{p}</button>
+      <input value={name} onChange={(e) => onType(e.target.value)} placeholder="动作名称，选下方或手动输入" className="txt" />
+
+      {/* category filter */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, margin: "12px 0 8px" }}>
+        <button onClick={() => setFilter("all")} className="chip" style={{ borderColor: filter === "all" ? C.text : C.line, color: filter === "all" ? C.text : C.sub }}>全部</button>
+        {GROUPS.map((g) => (
+          <button key={g.k} onClick={() => setFilter(g.k)} className="chip" style={{ borderColor: filter === g.k ? g.color : C.line, color: filter === g.k ? g.color : C.sub }}>{g.emoji} {g.label}</button>
         ))}
       </div>
-      <div style={{ marginTop: 10 }}>
+      {/* exercise chips with icons */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, maxHeight: 132, overflowY: "auto" }}>
+        {list.map((e) => {
+          const on = name === e.name;
+          const g = groupOf(e.g);
+          return (
+            <button key={e.name} onClick={() => pickExercise(e)} className="chip"
+              style={{ borderColor: on ? g.color : C.line, color: on ? g.color : C.sub, background: on ? g.color + "1A" : C.bg2 }}>
+              <span style={{ fontSize: 13 }}>{e.emoji}</span> {e.name}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* bodyweight toggle */}
+      <button onClick={() => setBw(!bw)} style={{
+        marginTop: 12, width: "100%", cursor: "pointer", borderRadius: 10, padding: "9px 12px",
+        display: "flex", alignItems: "center", justifyContent: "space-between",
+        background: bw ? C.strength + "1A" : C.bg2, border: `1.5px solid ${bw ? C.strength : C.line}`, color: bw ? C.strength : C.sub, fontSize: 13, fontWeight: 600,
+      }}>
+        <span>🤸 自重动作{bw ? "（重量填可选的负重）" : ""}</span>
+        <span style={{ width: 34, height: 20, borderRadius: 20, background: bw ? C.strength : C.line, position: "relative", transition: "all .15s" }}>
+          <span style={{ position: "absolute", top: 2, left: bw ? 16 : 2, width: 16, height: 16, borderRadius: 16, background: "#fff", transition: "all .15s" }} />
+        </span>
+      </button>
+
+      <div style={{ marginTop: 12 }}>
         <div style={{ display: "grid", gridTemplateColumns: "26px 1fr 1fr 30px", gap: 8, fontSize: 11, color: C.faint, padding: "0 2px 6px" }}>
-          <span>组</span><span>重量 kg</span><span>次数</span><span></span>
+          <span>组</span><span>{bw ? "负重 kg" : "重量 kg"}</span><span>次数</span><span></span>
         </div>
         {sets.map((s, i) => (
           <div key={i} style={{ display: "grid", gridTemplateColumns: "26px 1fr 1fr 30px", gap: 8, marginBottom: 8, alignItems: "center" }}>
             <span style={{ fontFamily: "'Barlow Semi Condensed',sans-serif", fontWeight: 700, color: C.strength, textAlign: "center" }}>{i + 1}</span>
-            <input type="number" inputMode="decimal" value={s.weight} onChange={(e) => upd(i, "weight", e.target.value)} placeholder="0" className="num" />
+            <input type="number" inputMode="decimal" value={s.weight} onChange={(e) => upd(i, "weight", e.target.value)} placeholder={bw ? "自重" : "0"} className="num" />
             <input type="number" inputMode="numeric" value={s.reps} onChange={(e) => upd(i, "reps", e.target.value)} placeholder="0" className="num" />
             <button onClick={() => rmSet(i)} style={iconBtn}><X size={15} color={C.faint} /></button>
           </div>
@@ -518,15 +634,21 @@ function CardioForm({ onAdd }) {
   return (
     <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 14 }}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
-        {CARDIO_PRESETS.map((p) => (
-          <button key={p} onClick={() => setActivity(p)} className="chip" style={{ borderColor: activity === p ? C.cardio : C.line, color: activity === p ? C.cardio : C.sub }}>{p}</button>
-        ))}
+        {CARDIO_LIST.map((c) => {
+          const on = activity === c.name;
+          return (
+            <button key={c.name} onClick={() => setActivity(c.name)} className="chip"
+              style={{ borderColor: on ? C.cardio : C.line, color: on ? C.cardio : C.sub, background: on ? C.cardio + "1A" : C.bg2 }}>
+              <span style={{ fontSize: 13 }}>{c.emoji}</span> {c.name}
+            </button>
+          );
+        })}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
         <Field label="时长 (分钟)"><input type="number" inputMode="numeric" value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="0" className="num" /></Field>
         <Field label="距离 (km)"><input type="number" inputMode="decimal" value={distance} onChange={(e) => setDistance(e.target.value)} placeholder="0" className="num" /></Field>
       </div>
-      <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="备注（可选）" className="txt" style={{ marginTop: 10 }} />
+      <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="备注，如坡度 / 阻力 / 配速（可选）" className="txt" style={{ marginTop: 10 }} />
       <button onClick={submit} style={{ ...primaryBtn(C.cardio), marginTop: 12 }}>保存有氧</button>
     </div>
   );
@@ -538,14 +660,18 @@ const Field = ({ label, children }) => (
 
 function RecordRow({ r, onDel }) {
   const strength = r.kind === "strength";
-  const accent = strength ? C.strength : C.cardio;
+  const g = strength ? groupOf(r.g) : null;
+  const accent = strength ? g.color : C.cardio;
+  const emoji = strength ? (findExercise(r.exercise)?.emoji || g.emoji) : cardioEmoji(r.activity);
   const vol = strength ? r.sets.reduce((a, s) => a + s.weight * s.reps, 0) : 0;
+  const setLabel = (s) => r.bw ? (s.weight > 0 ? `自重+${s.weight}` : "自重") : `${s.weight}`;
   return (
     <div style={{ background: C.card, border: `1px solid ${C.line}`, borderLeft: `3px solid ${accent}`, borderRadius: 12, padding: "12px 14px", marginBottom: 8 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          {strength ? <Dumbbell size={16} color={accent} /> : <HeartPulse size={16} color={accent} />}
+          <span style={{ fontSize: 16 }}>{emoji}</span>
           <span style={{ fontWeight: 700, fontSize: 15 }}>{strength ? r.exercise : r.activity}</span>
+          {strength && <span style={{ fontSize: 10.5, fontWeight: 700, color: g.color, background: g.color + "1F", borderRadius: 6, padding: "1px 6px" }}>{g.label}</span>}
         </div>
         <button onClick={onDel} style={iconBtn}><Trash2 size={15} color={C.faint} /></button>
       </div>
@@ -554,11 +680,11 @@ function RecordRow({ r, onDel }) {
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
             {r.sets.map((s, i) => (
               <span key={i} style={{ fontFamily: "'Barlow Semi Condensed',sans-serif", fontWeight: 600, fontSize: 13, background: C.bg2, border: `1px solid ${C.line}`, borderRadius: 7, padding: "3px 8px", color: C.text }}>
-                {s.weight}<span style={{ color: C.faint }}>kg</span> × {s.reps}
+                {setLabel(s)}{!r.bw && <span style={{ color: C.faint }}>kg</span>}{r.bw && s.weight > 0 && <span style={{ color: C.faint }}>kg</span>} × {s.reps}
               </span>
             ))}
           </div>
-          <div style={{ fontSize: 11, color: C.faint, marginTop: 8 }}>{r.sets.length} 组 · 总容量 {vol} kg</div>
+          <div style={{ fontSize: 11, color: C.faint, marginTop: 8 }}>{r.sets.length} 组{vol > 0 ? ` · 总容量 ${vol} kg` : r.bw ? ` · 共 ${r.sets.reduce((a, s) => a + (s.reps || 0), 0)} 次` : ""}</div>
         </>
       ) : (
         <div style={{ display: "flex", gap: 16, marginTop: 8 }}>
@@ -985,6 +1111,70 @@ function DeltaChip({ label, v, unit }) {
   );
 }
 
+/* ================= LIBRARY TAB ================= */
+function LibraryTab({ startLog }) {
+  const [filter, setFilter] = useState("all");
+  const [q, setQ] = useState("");
+  const [openCardio, setOpenCardio] = useState(false);
+
+  const list = EXERCISES.filter((e) =>
+    (filter === "all" || e.g === filter) &&
+    (!q.trim() || e.name.includes(q.trim()) || e.m.includes(q.trim()))
+  );
+
+  return (
+    <div className="fade">
+      <Section title="动作库" icon={<BookOpen size={16} color={C.sub} />} right={<span style={{ fontSize: 11, color: C.faint }}>{EXERCISES.length} 个动作</span>}>
+        <div style={{ position: "relative", marginBottom: 12 }}>
+          <Search size={15} color={C.faint} style={{ position: "absolute", left: 12, top: 11 }} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜索动作或肌群，如 胸 / 硬拉" className="txt" style={{ paddingLeft: 34 }} />
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 14 }}>
+          <button onClick={() => setFilter("all")} className="chip" style={{ borderColor: filter === "all" ? C.text : C.line, color: filter === "all" ? C.text : C.sub }}>全部</button>
+          {GROUPS.map((g) => (
+            <button key={g.k} onClick={() => setFilter(g.k)} className="chip" style={{ borderColor: filter === g.k ? g.color : C.line, color: filter === g.k ? g.color : C.sub }}>{g.emoji} {g.label}</button>
+          ))}
+        </div>
+
+        {list.map((e) => {
+          const g = groupOf(e.g);
+          return (
+            <div key={e.name} style={{ background: C.card, border: `1px solid ${C.line}`, borderLeft: `3px solid ${g.color}`, borderRadius: 12, padding: "12px 14px", marginBottom: 8 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
+                <div style={{ width: 40, height: 40, borderRadius: 10, background: g.color + "1A", display: "grid", placeItems: "center", fontSize: 20, flexShrink: 0 }}>{e.emoji}</div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 7, flexWrap: "wrap" }}>
+                    <span style={{ fontWeight: 700, fontSize: 15 }}>{e.name}</span>
+                    <span style={{ fontSize: 10.5, fontWeight: 700, color: g.color, background: g.color + "1F", borderRadius: 6, padding: "1px 6px" }}>{g.label}</span>
+                    <span style={{ fontSize: 10.5, color: C.sub, background: C.bg2, border: `1px solid ${C.line}`, borderRadius: 6, padding: "1px 6px" }}>{e.eq}</span>
+                  </div>
+                  <div style={{ fontSize: 11.5, color: C.faint, marginTop: 3 }}>{e.m}</div>
+                </div>
+                <button onClick={() => startLog(e)} style={{ ...ghostBtn, padding: "7px 11px", flexShrink: 0 }}><Plus size={13} /> 记录</button>
+              </div>
+              <div style={{ fontSize: 12, color: C.sub, marginTop: 10, lineHeight: 1.5, display: "flex", gap: 7 }}>
+                <span style={{ color: g.color, flexShrink: 0 }}>要领</span>
+                <span>{e.cue}</span>
+              </div>
+            </div>
+          );
+        })}
+        {list.length === 0 && <Empty text="没找到匹配的动作，换个关键词试试。" />}
+      </Section>
+
+      <Section title="有氧方式" icon={<HeartPulse size={16} color={C.cardio} />}>
+        <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 14, display: "flex", flexWrap: "wrap", gap: 8 }}>
+          {CARDIO_LIST.map((c) => (
+            <span key={c.name} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 13, color: C.text, background: C.bg2, border: `1px solid ${C.line}`, borderRadius: 9, padding: "6px 11px" }}>
+              <span style={{ fontSize: 15 }}>{c.emoji}</span>{c.name}
+            </span>
+          ))}
+        </div>
+      </Section>
+    </div>
+  );
+}
+
 /* ================= STATS TAB ================= */
 function StatTab({ records, weekStart }) {
   const strengthEx = useMemo(() => [...new Set(records.filter((r) => r.kind === "strength").map((r) => r.exercise))], [records]);
@@ -1008,15 +1198,28 @@ function StatTab({ records, weekStart }) {
   }, [records, weekStart]);
 
   const exData = useMemo(() => {
+    const rs = records.filter((r) => r.kind === "strength" && r.exercise === ex);
+    const anyWeight = rs.some((r) => r.sets.some((s) => s.weight > 0));
     const byDate = {};
-    records.filter((r) => r.kind === "strength" && r.exercise === ex).forEach((r) => {
+    rs.forEach((r) => {
       const mx = Math.max(...r.sets.map((s) => s.weight), 0);
-      const vol = r.sets.reduce((a, s) => a + s.weight * s.reps, 0);
-      const cur = byDate[r.date] || { max: 0, vol: 0 };
-      byDate[r.date] = { max: Math.max(cur.max, mx), vol: cur.vol + vol };
+      const mr = Math.max(...r.sets.map((s) => s.reps), 0);
+      const cur = byDate[r.date] || { max: 0, rep: 0 };
+      byDate[r.date] = { max: Math.max(cur.max, mx), rep: Math.max(cur.rep, mr) };
     });
-    return Object.keys(byDate).sort().map((d) => ({ date: fmtMD(d), 最大重量: byDate[d].max, 容量: byDate[d].vol }));
+    const data = Object.keys(byDate).sort().map((d) => ({ date: fmtMD(d), v: anyWeight ? byDate[d].max : byDate[d].rep }));
+    return { data, anyWeight };
   }, [records, ex]);
+
+  const groupStats = useMemo(() => {
+    const map = {};
+    records.filter((r) => r.kind === "strength").forEach((r) => {
+      const k = r.g || "other";
+      map[k] = (map[k] || 0) + r.sets.length;
+    });
+    const max = Math.max(1, ...Object.values(map));
+    return GROUPS.map((g) => ({ ...g, sets: map[g.k] || 0, pct: (map[g.k] || 0) / max })).filter((g) => g.sets > 0);
+  }, [records]);
 
   const cardioData = useMemo(() => {
     const byDate = {};
@@ -1055,25 +1258,46 @@ function StatTab({ records, weekStart }) {
         </div>
       </Section>
 
+      {groupStats.length > 0 && (
+        <Section title="各部位训练量" icon={<Dumbbell size={16} color={C.sub} />} right={<span style={{ fontSize: 11, color: C.faint }}>累计组数</span>}>
+          <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 16, padding: 16, display: "flex", flexDirection: "column", gap: 11 }}>
+            {groupStats.map((g) => (
+              <div key={g.k} style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <span style={{ width: 44, fontSize: 12.5, color: C.text, display: "flex", alignItems: "center", gap: 3 }}>{g.emoji}{g.label}</span>
+                <div style={{ flex: 1, height: 10, background: C.bg2, borderRadius: 6, overflow: "hidden" }}>
+                  <div style={{ width: `${Math.max(6, g.pct * 100)}%`, height: "100%", background: g.color, borderRadius: 6, transition: "width .4s" }} />
+                </div>
+                <span style={{ fontFamily: "'Barlow Semi Condensed',sans-serif", fontWeight: 700, fontSize: 14, color: g.color, minWidth: 30, textAlign: "right" }}>{g.sets}</span>
+              </div>
+            ))}
+          </div>
+        </Section>
+      )}
+
       {strengthEx.length > 0 && (
         <Section title="力量进步" icon={<Dumbbell size={16} color={C.strength} />}>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
-            {strengthEx.map((e) => (
-              <button key={e} onClick={() => setEx(e)} className="chip" style={{ borderColor: ex === e ? C.strength : C.line, color: ex === e ? C.strength : C.sub }}>{e}</button>
-            ))}
+            {strengthEx.map((e) => {
+              const g = groupOf(records.find((r) => r.exercise === e)?.g);
+              return (
+                <button key={e} onClick={() => setEx(e)} className="chip" style={{ borderColor: ex === e ? g.color : C.line, color: ex === e ? g.color : C.sub }}>
+                  {findExercise(e)?.emoji || "🏋️"} {e}
+                </button>
+              );
+            })}
           </div>
           <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 16, padding: "16px 8px 8px", height: 220 }}>
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={exData}>
+              <LineChart data={exData.data}>
                 <CartesianGrid strokeDasharray="3 3" stroke={C.line} vertical={false} />
                 <XAxis dataKey="date" tick={{ fill: C.faint, fontSize: 11 }} axisLine={{ stroke: C.line }} tickLine={false} />
                 <YAxis tick={{ fill: C.faint, fontSize: 11 }} axisLine={false} tickLine={false} width={30} />
-                <Tooltip content={<Tooltp />} />
-                <Line type="monotone" dataKey="最大重量" stroke={C.strength} strokeWidth={2.5} dot={{ r: 3, fill: C.strength }} activeDot={{ r: 5 }} />
+                <Tooltip content={<Tooltp unit={exData.anyWeight ? " kg" : " 次"} />} />
+                <Line type="monotone" dataKey="v" name={exData.anyWeight ? "最大重量" : "最多次数"} stroke={C.strength} strokeWidth={2.5} dot={{ r: 3, fill: C.strength }} activeDot={{ r: 5 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
-          <div style={{ fontSize: 11, color: C.faint, textAlign: "center", marginTop: 8 }}>{ex} · 每次训练最大重量 (kg)</div>
+          <div style={{ fontSize: 11, color: C.faint, textAlign: "center", marginTop: 8 }}>{ex} · 每次训练{exData.anyWeight ? "最大重量 (kg)" : "最多次数（自重）"}</div>
         </Section>
       )}
 
