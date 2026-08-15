@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="background:#0F1216">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<meta name="theme-color" content="#0F1216" />
+<title>训练台</title>
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%E8%AE%AD%E7%BB%83%E5%8F%B0%22%2C%22short_name%22%3A%22%E8%AE%AD%E7%BB%83%E5%8F%B0%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230F1216%22%2C%22theme_color%22%3A%22%230F1216%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'512'%20height%3D'512'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%2523FF7A45'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%25232FC7C0'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'512'%20height%3D'512'%20rx%3D'115'%20fill%3D'%25230F1216'%2F%3E%3Crect%20x%3D'96'%20y%3D'96'%20width%3D'320'%20height%3D'320'%20rx%3D'80'%20fill%3D'url(%2523g)'%2F%3E%3Cg%20fill%3D'%25230F1216'%3E%3Crect%20x%3D'150'%20y%3D'238'%20width%3D'212'%20height%3D'36'%20rx%3D'10'%2F%3E%3Crect%20x%3D'150'%20y%3D'206'%20width%3D'40'%20height%3D'100'%20rx%3D'14'%2F%3E%3Crect%20x%3D'322'%20y%3D'206'%20width%3D'40'%20height%3D'100'%20rx%3D'14'%2F%3E%3Crect%20x%3D'120'%20y%3D'224'%20width%3D'30'%20height%3D'64'%20rx%3D'12'%2F%3E%3Crect%20x%3D'362'%20y%3D'224'%20width%3D'30'%20height%3D'64'%20rx%3D'12'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='512' height='512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23FF7A45'/><stop offset='1' stop-color='%232FC7C0'/></linearGradient></defs><rect width='512' height='512' rx='115' fill='%230F1216'/><rect x='96' y='96' width='320' height='320' rx='80' fill='url(%23g)'/><g fill='%230F1216'><rect x='150' y='238' width='212' height='36' rx='10'/><rect x='150' y='206' width='40' height='100' rx='14'/><rect x='322' y='206' width='40' height='100' rx='14'/><rect x='120' y='224' width='30' height='64' rx='12'/><rect x='362' y='224' width='30' height='64' rx='12'/></g></svg>" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="训练台" />
+<style>
+  html, body { margin:0; padding:0; background:#0F1216; min-height:100%; }
+  #boot { position:fixed; inset:0; display:grid; place-items:center; color:#8E97A6;
+          font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif; font-size:14px; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.2.0",
+    "react-dom": "https://esm.sh/react-dom@18.2.0",
+    "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+    "react/jsx-runtime": "https://esm.sh/react@18.2.0/jsx-runtime",
+    "recharts": "https://esm.sh/recharts@2.12.7?external=react,react-dom",
+    "lucide-react": "https://esm.sh/lucide-react@0.383.0?external=react",
+    "papaparse": "https://esm.sh/papaparse@5.4.1"
+  }
+}
+</script>
+</head>
+<body>
+<div id="boot">正在加载训练台…</div>
+<div id="root"></div>
+<script>
+  window.storage = {
+    async get(k){ const v = localStorage.getItem(k); return v == null ? null : { key:k, value:v, shared:false }; },
+    async set(k,v){ localStorage.setItem(k, v); return { key:k, value:v, shared:false }; },
+    async delete(k){ localStorage.removeItem(k); return { key:k, deleted:true, shared:false }; },
+    async list(prefix){ const keys = Object.keys(localStorage).filter(x => !prefix || x.startsWith(prefix)); return { keys, prefix, shared:false }; }
+  };
+  new MutationObserver((m,obs)=>{ const r=document.getElementById('root'); if(r&&r.childElementCount>0){ const b=document.getElementById('boot'); if(b)b.remove(); obs.disconnect(); }}).observe(document.documentElement,{childList:true,subtree:true});
+</script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+<script type="text/babel" data-type="module" data-presets="react">
+import React, { useState, useEffect, useMemo } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid,
+  Tooltip, ResponsiveContainer, Cell,
+} from "recharts";
+import Papa from "papaparse";
+import {
+  Dumbbell, HeartPulse, CalendarDays, BarChart3, Flame,
+  Plus, Trash2, Check, X, ChevronLeft, ChevronRight, Target, Timer,
+  Upload, Watch, Info, ClipboardList, ListChecks,
+  Scale, Ruler, TrendingUp, TrendingDown,
+} from "lucide-react";
+
+/* ---------- design tokens ---------- */
+const C = {
+  bg: "#0F1216",
+  bg2: "#151A20",
+  card: "#1A2028",
+  cardHi: "#222A35",
+  line: "#2A323F",
+  text: "#EDF1F6",
+  sub: "#8E97A6",
+  faint: "#5A6472",
+  strength: "#FF7A45",
+  strengthDim: "#3A2216",
+  cardio: "#2FC7C0",
+  cardioDim: "#0F3230",
+  gold: "#F5C451",
+};
+
+const STRENGTH_PRESETS = ["卧推", "深蹲", "硬拉", "肩推", "杠铃划船", "引体向上", "高位下拉", "腿举", "二头弯举", "三头下压"];
+const CARDIO_PRESETS = ["跑步", "单车", "椭圆机", "游泳", "划船机", "跳绳", "爬楼机", "快走"];
+
+/* ---------- coaching program (减脂 · 回归期 · 时间不固定) ---------- */
+const PROGRAM = {
+  goal: "减脂 · 回归期",
+  summary: "每次都练全身，A / B 两套轮换，有空就练。力量负责保住肌肉，减脂主要靠饮食 + 步数 + 一点有氧的热量缺口。",
+  points: [
+    "力量优先，A 和 B 交替，别连着两天上大重量",
+    "组间歇 45–75 秒，密度高更利于减脂",
+    "Zone2 稳态有氧每周 2–3 次，每次 30–40 分钟",
+    "每天走 8000–10000 步——最省力的减脂杠杆",
+    "前两周回归期：重量压低，先找回动作模式和状态",
+    "蛋白质每公斤体重约 1.6–2g，回归期保肌肉全靠它",
+  ],
+};
+const TEMPLATES = [
+  { key: "A", title: "A 套 · 全身力量", kind: "strength", items: ["深蹲 / 腿举 3×10", "卧推 / 俯卧撑 3×10", "坐姿划船 3×12", "罗马尼亚硬拉 / 臀桥 3×12", "平板支撑 3×40 秒"] },
+  { key: "B", title: "B 套 · 全身力量", kind: "strength", items: ["硬拉 / 腿举 3×8", "肩推 3×10", "高位下拉 3×12", "弓步蹲 3×12/腿", "悬垂举腿 / 卷腹 3×15"] },
+  { key: "C", title: "有氧 · Zone2", kind: "cardio", items: ["快走 / 慢跑 / 单车 30–40 分钟", "保持能说话的强度（Zone2）"] },
+];
+
+/* ---------- body metrics ---------- */
+const BODY_FIELDS = [
+  { k: "weight", label: "体重", unit: "kg", color: "#F5C451" },
+  { k: "waist", label: "腰围", unit: "cm", color: "#FF7A45" },
+  { k: "chest", label: "胸围", unit: "cm", color: "#2FC7C0" },
+  { k: "hips", label: "臀围", unit: "cm", color: "#B07CFF" },
+  { k: "arm", label: "手臂", unit: "cm", color: "#5AA9FF" },
+  { k: "thigh", label: "大腿", unit: "cm", color: "#FF6F9C" },
+];
+
+/* ---------- date helpers ---------- */
+const pad = (n) => String(n).padStart(2, "0");
+const toStr = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayStr = () => toStr(new Date());
+const parse = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const mondayOf = (d) => { const x = new Date(d); const day = (x.getDay() + 6) % 7; x.getDate(); x.setDate(x.getDate() - day); x.setHours(0, 0, 0, 0); return x; };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const fmtMD = (s) => { const d = parse(s); return `${d.getMonth() + 1}/${d.getDate()}`; };
+
+/* ---------- apple watch csv import ---------- */
+const WORKOUT_MAP = [
+  [/run|跑/i, "跑步"], [/walk|hik|徒步|步行/i, "快走"], [/cycl|bike|骑|单车/i, "单车"],
+  [/swim|泳/i, "游泳"], [/elliptical|椭圆/i, "椭圆机"], [/row/i, "划船机"],
+  [/rope|跳绳/i, "跳绳"], [/stair|爬楼/i, "爬楼机"], [/hiit|interval/i, "HIIT"],
+  [/yoga|瑜伽/i, "瑜伽"], [/strength|力量|functional/i, "力量训练"],
+];
+const mapActivity = (t = "") => { for (const [re, name] of WORKOUT_MAP) if (re.test(t)) return name; return String(t).trim() || "运动"; };
+const findKey = (keys, cands) => keys.find((k) => cands.some((c) => k.toLowerCase().includes(c)));
+const parseDur = (v = "", key = "") => {
+  v = String(v).trim();
+  if (v.includes(":")) { const p = v.split(":").map(Number); if (p.length === 3) return Math.round(p[0] * 60 + p[1] + p[2] / 60); if (p.length === 2) return Math.round(p[0] + p[1] / 60); }
+  const n = parseFloat(v); if (isNaN(n)) return 0;
+  if (/sec/i.test(key)) return Math.round(n / 60);
+  if (n > 300) return Math.round(n / 60);
+  return Math.round(n);
+};
+const parseDist = (v = "", key = "") => {
+  const n = parseFloat(String(v)); if (isNaN(n)) return 0;
+  if (/meter|米/i.test(key) && !/km|公里/i.test(key)) return +(n / 1000).toFixed(2);
+  if (n > 200) return +(n / 1000).toFixed(2);
+  return +n.toFixed(2);
+};
+const parseDate = (v = "") => {
+  const m = String(v).match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+  if (m) return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;
+  const d = new Date(v); if (!isNaN(d.getTime())) return toStr(d);
+  return null;
+};
+function parseWatchCsv(text) {
+  const out = Papa.parse(text, { header: true, skipEmptyLines: true });
+  const rows = out.data || [];
+  if (!rows.length) return [];
+  const keys = Object.keys(rows[0] || {});
+  const kDate = findKey(keys, ["start", "date", "日期", "时间"]);
+  const kType = findKey(keys, ["type", "workout", "activity", "name", "类型", "运动", "项目"]);
+  const kDur = findKey(keys, ["duration", "时长", "elapsed"]) || findKey(keys, ["min", "time"]);
+  const kDist = findKey(keys, ["distance", "距离", "里程"]);
+  const kCal = findKey(keys, ["energy", "calorie", "kcal", "热量", "卡路里"]);
+  const kHr = findKey(keys, ["heart", "bpm", "心率"]);
+  const recs = [];
+  rows.forEach((r) => {
+    const date = parseDate(kDate ? r[kDate] : "");
+    if (!date) return;
+    const duration = kDur ? parseDur(r[kDur], kDur) : 0;
+    const distance = kDist ? parseDist(r[kDist], kDist) : 0;
+    if (!duration && !distance) return;
+    const bits = [];
+    if (kCal && r[kCal] && !isNaN(parseFloat(r[kCal]))) bits.push(`🔥 ${Math.round(parseFloat(r[kCal]))} kcal`);
+    if (kHr && r[kHr] && !isNaN(parseFloat(r[kHr]))) bits.push(`♥ ${Math.round(parseFloat(r[kHr]))}`);
+    recs.push({ kind: "cardio", date, activity: mapActivity(kType ? r[kType] : ""), duration, distance, note: bits.join(" · ") });
+  });
+  return recs;
+}
+
+/* ---------- tiny UI atoms ---------- */
+const Section = ({ title, icon, right, children }) => (
+  <div style={{ marginBottom: 20 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+      {icon}
+      <span style={{ fontFamily: "'Barlow Semi Condensed',sans-serif", fontWeight: 700, letterSpacing: ".04em", textTransform: "uppercase", fontSize: 13, color: C.sub }}>{title}</span>
+      <div style={{ flex: 1, height: 1, background: C.line }} />
+      {right}
+    </div>
+    {children}
+  </div>
+);
+
+function Tooltp({ active, payload, label, unit }) {
+  if (!active || !payload || !payload.length) return null;
+  return (
+    <div style={{ background: C.bg2, border: `1px solid ${C.line}`, borderRadius: 10, padding: "8px 12px", fontSize: 12 }}>
+      <div style={{ color: C.faint, marginBottom: 4 }}>{label}</div>
+      {payload.map((p, i) => (
+        <div key={i} style={{ color: p.color, fontWeight: 600, fontFamily: "'Barlow Semi Condensed',sans-serif" }}>
+          {p.name}: {p.value}{unit || ""}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ---------- main ---------- */
+function App() {
+  const [records, setRecords] = useState([]);
+  const [plans, setPlans] = useState([]);
+  const [body, setBody] = useState([]);
+  const [loaded, setLoaded] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [tab, setTab] = useState("log");
+
+  /* load once */
+  useEffect(() => {
+    (async () => {
+      try {
+        if (window.storage) {
+          const r = await window.storage.get("fitness:data:v1");
+          if (r && r.value) {
+            const d = JSON.parse(r.value);
+            setRecords(d.records || []);
+            setPlans(d.plans || []);
+            setBody(d.body || []);
+          }
+        }
+      } catch (e) { /* no data yet */ }
+      setLoaded(true);
+    })();
+  }, []);
+
+  /* save on change */
+  useEffect(() => {
+    if (!loaded) return;
+    (async () => {
+      try {
+        if (window.storage) {
+          setSaving(true);
+          await window.storage.set("fitness:data:v1", JSON.stringify({ records, plans, body }));
+          setTimeout(() => setSaving(false), 400);
+        }
+      } catch (e) { console.error("保存失败", e); setSaving(false); }
+    })();
+  }, [records, plans, body, loaded]);
+
+  /* ---- derived stats ---- */
+  const weekStart = mondayOf(new Date());
+  const trainingDays = useMemo(() => new Set(records.map((r) => r.date)), [records]);
+
+  const thisWeek = useMemo(() => {
+    const end = addDays(weekStart, 7);
+    const days = new Set();
+    let vol = 0, cardioMin = 0;
+    records.forEach((r) => {
+      const d = parse(r.date);
+      if (d >= weekStart && d < end) {
+        days.add(r.date);
+        if (r.kind === "strength") r.sets.forEach((s) => (vol += (+s.weight || 0) * (+s.reps || 0)));
+        else cardioMin += +r.duration || 0;
+      }
+    });
+    return { sessions: days.size, vol, cardioMin };
+  }, [records]);
+
+  const streak = useMemo(() => {
+    let n = 0; let cur = new Date(); cur.setHours(0, 0, 0, 0);
+    if (!trainingDays.has(toStr(cur))) cur = addDays(cur, -1);
+    while (trainingDays.has(toStr(cur))) { n++; cur = addDays(cur, -1); }
+    return n;
+  }, [trainingDays]);
+
+  const addRecord = (rec) => setRecords((p) => [{ ...rec, id: uid() }, ...p]);
+  const importRecords = (recs) => setRecords((p) => [...recs.map((r) => ({ ...r, id: uid(), source: "watch" })), ...p]);
+  const delRecord = (id) => setRecords((p) => p.filter((r) => r.id !== id));
+  const addPlan = (pl) => setPlans((p) => [...p, { ...pl, id: uid(), done: false }]);
+  const togglePlan = (id) => setPlans((p) => p.map((x) => x.id === id ? { ...x, done: !x.done } : x));
+  const togglePlanItem = (pid, i) => setPlans((p) => p.map((x) => {
+    if (x.id !== pid || !x.items) return x;
+    const items = x.items.map((it, j) => j === i ? { ...it, done: !it.done } : it);
+    return { ...x, items, done: items.every((it) => it.done) };
+  }));
+  const delPlan = (id) => setPlans((p) => p.filter((x) => x.id !== id));
+  const addBody = (entry) => setBody((p) => [{ ...entry, id: uid() }, ...p]);
+  const delBody = (id) => setBody((p) => p.filter((x) => x.id !== id));
+
+  const [logDate, setLogDate] = useState(todayStr());
+  const goLogOn = (date) => { setLogDate(date); setTab("log"); };
+
+  const TABS = [
+    { k: "log", label: "记录", icon: Dumbbell },
+    { k: "cal", label: "日历", icon: CalendarDays },
+    { k: "plan", label: "计划", icon: Target },
+    { k: "program", label: "方案", icon: ClipboardList },
+    { k: "body", label: "身体", icon: Scale },
+    { k: "stat", label: "统计", icon: BarChart3 },
+  ];
+
+  if (!loaded) return <div style={{ background: C.bg, color: C.sub, minHeight: "100vh", display: "grid", placeItems: "center", fontFamily: "Inter,sans-serif" }}>加载中…</div>;
+
+  return (
+    <div style={{ background: C.bg, minHeight: "100vh", color: C.text, fontFamily: "Inter,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" }}>
+      <style>{css}</style>
+      <div style={{ maxWidth: 640, margin: "0 auto", padding: "0 16px 90px" }}>
+
+        {/* header / signature load strip */}
+        <header style={{ paddingTop: 22, paddingBottom: 16 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div style={{ width: 34, height: 34, borderRadius: 9, background: `linear-gradient(135deg,${C.strength},${C.cardio})`, display: "grid", placeItems: "center" }}>
+                <Dumbbell size={18} color="#0F1216" strokeWidth={2.5} />
+              </div>
+              <div>
+                <div style={{ fontFamily: "'Barlow Semi Condensed',sans-serif", fontWeight: 800, fontSize: 22, letterSpacing: ".02em", lineHeight: 1 }}>训练台</div>
+                <div style={{ fontSize: 11, color: C.faint, marginTop: 2 }}>{saving ? "保存中…" : "已同步 · 力量 + 有氧"}</div>
+              </div>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, background: streak > 0 ? C.strengthDim : C.card, border: `1px solid ${streak > 0 ? C.strength + "55" : C.line}`, borderRadius: 20, padding: "6px 12px" }}>
+              <Flame size={16} color={streak > 0 ? C.strength : C.faint} />
+              <span style={{ fontFamily: "'Barlow Semi Condensed',sans-serif", fontWeight: 800, fontSize: 18 }}>{streak}</span>
+              <span style={{ fontSize: 11, color: C.sub }}>连续打卡</span>
+            </div>
+          </div>
+
+          {/* week load */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginTop: 16 }}>
+            <LoadCard label="本周训练" value={thisWeek.sessions} unit="天" accent={C.gold} />
+            <LoadCard label="力量容量" value={thisWeek.vol >= 1000 ? (thisWeek.vol / 1000).toFixed(1) + "t" : thisWeek.vol} unit={thisWeek.vol >= 1000 ? "" : "kg"} accent={C.strength} />
+            <LoadCard label="有氧时长" value={thisWeek.cardioMin} unit="min" accent={C.cardio} />
+          </div>
+        </header>
+
+        {tab === "log" && <LogTab logDate={logDate} setLogDate={setLogDate} records={records} addRecord={addRecord} importRecords={importRecords} delRecord={delRecord} />}
+        {tab === "cal" && <CalTab records={records} plans={plans} goLogOn={goLogOn} delRecord={delRecord} />}
+        {tab === "plan" && <PlanTab plans={plans} addPlan={addPlan} togglePlan={togglePlan} togglePlanItem={togglePlanItem} delPlan={delPlan} />}
+        {tab === "program" && <ProgramTab addPlan={addPlan} setTab={setTab} />}
+        {tab === "body" && <BodyTab body={body} addBody={addBody} delBody={delBody} />}
+        {tab === "stat" && <StatTab records={records} weekStart={weekStart} />}
+      </div>
+
+      {/* bottom nav */}
+      <nav style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: C.bg2 + "F2", borderTop: `1px solid ${C.line}`, backdropFilter: "blur(10px)" }}>
+        <div style={{ maxWidth: 640, margin: "0 auto", display: "flex" }}>
+          {TABS.map((t) => {
+            const on = tab === t.k;
+            return (
+              <button key={t.k} onClick={() => setTab(t.k)} style={{
+                flex: 1, background: "none", border: "none", cursor: "pointer", padding: "10px 0 14px",
+                display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
+                color: on ? C.text : C.faint, transition: "color .15s",
+              }}>
+                <t.icon size={20} color={on ? C.strength : C.faint} strokeWidth={on ? 2.4 : 2} />
+                <span style={{ fontSize: 11, fontWeight: on ? 700 : 500 }}>{t.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}
+
+const LoadCard = ({ label, value, unit, accent }) => (
+  <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: "12px 14px" }}>
+    <div style={{ fontSize: 11, color: C.sub, marginBottom: 6 }}>{label}</div>
+    <div style={{ display: "flex", alignItems: "baseline", gap: 3 }}>
+      <span style={{ fontFamily: "'Barlow Semi Condensed',sans-serif", fontWeight: 800, fontSize: 26, color: accent, lineHeight: 1 }}>{value}</span>
+      <span style={{ fontSize: 12, color: C.faint }}>{unit}</span>
+    </div>
+  </div>
+);
+
+/* ================= APPLE WATCH IMPORT ================= */
+function ImportCard({ records, importRecords }) {
+  const [msg, setMsg] = useState(null);
+  const [open, setOpen] = useState(false);
+
+  const onFile = (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = parseWatchCsv(String(reader.result));
+        if (!parsed.length) { setMsg({ ok: false, t: "没读到可用的训练行。确认导出的是「训练 / Workouts」CSV，且包含日期和时长。" }); return; }
+        const seen = new Set(records.filter((r) => r.source === "watch").map((r) => `${r.date}|${r.activity}|${r.duration}`));
+        const toAdd = []; let skipped = 0;
+        parsed.forEach((rec) => {
+          const k = `${rec.date}|${rec.activity}|${rec.duration}`;
+          if (seen.has(k)) { skipped++; return; }
+          seen.add(k); toAdd.push(rec);
+        });
+        importRecords(toAdd);
+        setMsg({ ok: true, t: `导入 ${toAdd.length} 条训练${skipped ? `，跳过 ${skipped} 条重复` : ""}。可到「日历」和「统计」查看。` });
+      } catch (err) { setMsg({ ok: false, t: "解析失败，换个导出格式（CSV）再试一次。" }); }
+    };
+    reader.readAsText(f);
+    e.target.value = "";
+  };
+
+  return (
+    <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 14, marginBottom: 20 }}>
+      <button onClick={() => setOpen(!open)} style={{ width: "100%", background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 10, color: C.text, padding: 0 }}>
+        <div style={{ width: 30, height: 30, borderRadius: 8, background: C.cardioDim, display: "grid", placeItems: "center", flexShrink: 0 }}><Watch size={17} color={C.cardio} /></div>
+        <div style={{ textAlign: "left", flex: 1 }}>
+          <div style={{ fontWeight: 700, fontSize: 14 }}>从 Apple Watch 导入</div>
+          <div style={{ fontSize: 11, color: C.faint }}>上传健康 App 导出的训练 CSV</div>
+        </div>
+        <ChevronRight size={18} color={C.faint} style={{ transform: open ? "rotate(90deg)" : "none", transition: "transform .2s" }} />
+      </button>
+      {open && (
+        <div style={{ marginTop: 14 }}>
+          <label style={{ ...primaryBtn(C.cardio), display: "flex", alignItems: "center", justifyContent: "center", gap: 8, cursor: "pointer" }}>
+            <Upload size={16} /> 选择 CSV 文件
+            <input type="file" accept=".csv,text/csv" onChange={onFile} style={{ display: "none" }} />
+          </label>
+          {msg && <div style={{ marginTop: 10, fontSize: 12.5, color: msg.ok ? C.cardio : C.strength, background: msg.ok ? C.cardioDim : C.strengthDim, borderRadius: 9, padding: "9px 12px", lineHeight: 1.5 }}>{msg.t}</div>}
+          <div style={{ display: "flex", gap: 8, marginTop: 12, fontSize: 11.5, color: C.sub, lineHeight: 1.65 }}>
+            <Info size={28} color={C.faint} style={{ flexShrink: 0, marginTop: -1 }} />
+            <span>手表数据无法实时直连——苹果健康只对原生 App 开放权限。用「健康」App 或 Health Auto Export 等把<b style={{ color: C.text }}>训练记录</b>导成 CSV 再传进来即可。跑步 / 骑行 / 游泳会自动归到有氧（含热量、心率）；力量训练因手表不记录重量组数，仍需手动补录。</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ================= LOG TAB ================= */
+function LogTab({ logDate, setLogDate, records, addRecord, importRecords, delRecord }) {
+  const [mode, setMode] = useState("strength");
+  const dayRecords = records.filter((r) => r.date === logDate);
+
+  return (
+    <div className="fade">
+      <ImportCard records={records} importRecords={importRecords} />
+      <Section title="添加记录" icon={<Plus size={16} color={C.sub} />}
+        right={<input type="date" value={logDate} onChange={(e) => setLogDate(e.target.value)} className="date-inp" />}>
+        <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+          <ModeBtn active={mode === "strength"} onClick={() => setMode("strength")} icon={Dumbbell} label="力量" color={C.strength} />
+          <ModeBtn active={mode === "cardio"} onClick={() => setMode("cardio")} icon={HeartPulse} label="有氧" color={C.cardio} />
+        </div>
+        {mode === "strength"
+          ? <StrengthForm onAdd={(r) => addRecord({ ...r, date: logDate })} />
+          : <CardioForm onAdd={(r) => addRecord({ ...r, date: logDate })} />}
+      </Section>
+
+      <Section title={logDate === todayStr() ? "今日训练" : fmtMD(logDate) + " 训练"} icon={<Timer size={16} color={C.sub} />}
+        right={<span style={{ fontSize: 12, color: C.faint }}>{dayRecords.length} 项</span>}>
+        {dayRecords.length === 0
+          ? <Empty text="这天还没有记录，加一组开始吧。" />
+          : dayRecords.map((r) => <RecordRow key={r.id} r={r} onDel={() => delRecord(r.id)} />)}
+      </Section>
+    </div>
+  );
+}
+
+const ModeBtn = ({ active, onClick, icon: Icon, label, color }) => (
+  <button onClick={onClick} style={{
+    flex: 1, cursor: "pointer", padding: "12px 0", borderRadius: 12,
+    background: active ? color + "1F" : C.card, border: `1.5px solid ${active ? color : C.line}`,
+    color: active ? color : C.sub, fontWeight: 700, fontSize: 14,
+    display: "flex", alignItems: "center", justifyContent: "center", gap: 7, transition: "all .15s",
+  }}>
+    <Icon size={17} /> {label}
+  </button>
+);
+
+function StrengthForm({ onAdd }) {
+  const [name, setName] = useState("");
+  const [sets, setSets] = useState([{ weight: "", reps: "" }, { weight: "", reps: "" }, { weight: "", reps: "" }]);
+
+  const upd = (i, k, v) => setSets((p) => p.map((s, j) => j === i ? { ...s, [k]: v } : s));
+  const addSet = () => setSets((p) => [...p, { weight: p.length ? p[p.length - 1].weight : "", reps: "" }]);
+  const rmSet = (i) => setSets((p) => p.filter((_, j) => j !== i));
+
+  const submit = () => {
+    const clean = sets.filter((s) => s.weight !== "" || s.reps !== "").map((s) => ({ weight: +s.weight || 0, reps: +s.reps || 0 }));
+    if (!name.trim() || clean.length === 0) return;
+    onAdd({ kind: "strength", exercise: name.trim(), sets: clean });
+    setName(""); setSets([{ weight: "", reps: "" }, { weight: "", reps: "" }, { weight: "", reps: "" }]);
+  };
+
+  return (
+    <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 14 }}>
+      <input value={name} onChange={(e) => setName(e.target.value)} placeholder="动作名称，如 卧推" className="txt" />
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, margin: "10px 0 4px" }}>
+        {STRENGTH_PRESETS.map((p) => (
+          <button key={p} onClick={() => setName(p)} className="chip" style={{ borderColor: name === p ? C.strength : C.line, color: name === p ? C.strength : C.sub }}>{p}</button>
+        ))}
+      </div>
+      <div style={{ marginTop: 10 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "26px 1fr 1fr 30px", gap: 8, fontSize: 11, color: C.faint, padding: "0 2px 6px" }}>
+          <span>组</span><span>重量 kg</span><span>次数</span><span></span>
+        </div>
+        {sets.map((s, i) => (
+          <div key={i} style={{ display: "grid", gridTemplateColumns: "26px 1fr 1fr 30px", gap: 8, marginBottom: 8, alignItems: "center" }}>
+            <span style={{ fontFamily: "'Barlow Semi Condensed',sans-serif", fontWeight: 700, color: C.strength, textAlign: "center" }}>{i + 1}</span>
+            <input type="number" inputMode="decimal" value={s.weight} onChange={(e) => upd(i, "weight", e.target.value)} placeholder="0" className="num" />
+            <input type="number" inputMode="numeric" value={s.reps} onChange={(e) => upd(i, "reps", e.target.value)} placeholder="0" className="num" />
+            <button onClick={() => rmSet(i)} style={iconBtn}><X size={15} color={C.faint} /></button>
+          </div>
+        ))}
+      </div>
+      <button onClick={addSet} style={{ ...ghostBtn, marginTop: 2 }}><Plus size={14} /> 加一组</button>
+      <button onClick={submit} style={{ ...primaryBtn(C.strength), marginTop: 12 }}>保存动作</button>
+    </div>
+  );
+}
+
+function CardioForm({ onAdd }) {
+  const [activity, setActivity] = useState("跑步");
+  const [duration, setDuration] = useState("");
+  const [distance, setDistance] = useState("");
+  const [note, setNote] = useState("");
+
+  const submit = () => {
+    if (!duration && !distance) return;
+    onAdd({ kind: "cardio", activity, duration: +duration || 0, distance: +distance || 0, note: note.trim() });
+    setDuration(""); setDistance(""); setNote("");
+  };
+
+  return (
+    <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 14 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
+        {CARDIO_PRESETS.map((p) => (
+          <button key={p} onClick={() => setActivity(p)} className="chip" style={{ borderColor: activity === p ? C.cardio : C.line, color: activity === p ? C.cardio : C.sub }}>{p}</button>
+        ))}
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+        <Field label="时长 (分钟)"><input type="number" inputMode="numeric" value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="0" className="num" /></Field>
+        <Field label="距离 (km)"><input type="number" inputMode="decimal" value={distance} onChange={(e) => setDistance(e.target.value)} placeholder="0" className="num" /></Field>
+      </div>
+      <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="备注（可选）" className="txt" style={{ marginTop: 10 }} />
+      <button onClick={submit} style={{ ...primaryBtn(C.cardio), marginTop: 12 }}>保存有氧</button>
+    </div>
+  );
+}
+
+const Field = ({ label, children }) => (
+  <div><div style={{ fontSize: 11, color: C.faint, marginBottom: 5 }}>{label}</div>{children}</div>
+);
+
+function RecordRow({ r, onDel }) {
+  const strength = r.kind === "strength";
+  const accent = strength ? C.strength : C.cardio;
+  const vol = strength ? r.sets.reduce((a, s) => a + s.weight * s.reps, 0) : 0;
+  return (
+    <div style={{ background: C.card, border: `1px solid ${C.line}`, borderLeft: `3px solid ${accent}`, borderRadius: 12, padding: "12px 14px", marginBottom: 8 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          {strength ? <Dumbbell size={16} color={accent} /> : <HeartPulse size={16} color={accent} />}
+          <span style={{ fontWeight: 700, fontSize: 15 }}>{strength ? r.exercise : r.activity}</span>
+        </div>
+        <button onClick={onDel} style={iconBtn}><Trash2 size={15} color={C.faint} /></button>
+      </div>
+      {strength ? (
+        <>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
+            {r.sets.map((s, i) => (
+              <span key={i} style={{ fontFamily: "'Barlow Semi Condensed',sans-serif", fontWeight: 600, fontSize: 13, background: C.bg2, border: `1px solid ${C.line}`, borderRadius: 7, padding: "3px 8px", color: C.text }}>
+                {s.weight}<span style={{ color: C.faint }}>kg</span> × {s.reps}
+              </span>
+            ))}
+          </div>
+          <div style={{ fontSize: 11, color: C.faint, marginTop: 8 }}>{r.sets.length} 组 · 总容量 {vol} kg</div>
+        </>
+      ) : (
+        <div style={{ display: "flex", gap: 16, marginTop: 8 }}>
+          {r.duration > 0 && <Metric v={r.duration} u="min" c={accent} />}
+          {r.distance > 0 && <Metric v={r.distance} u="km" c={accent} />}
+          {r.duration > 0 && r.distance > 0 && <Metric v={(r.distance / (r.duration / 60)).toFixed(1)} u="km/h" c={C.sub} />}
+          {r.note && <span style={{ fontSize: 12, color: C.faint, alignSelf: "center" }}>{r.note}</span>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const Metric = ({ v, u, c }) => (
+  <div style={{ display: "flex", alignItems: "baseline", gap: 3 }}>
+    <span style={{ fontFamily: "'Barlow Semi Condensed',sans-serif", fontWeight: 700, fontSize: 18, color: c }}>{v}</span>
+    <span style={{ fontSize: 11, color: C.faint }}>{u}</span>
+  </div>
+);
+
+/* ================= CALENDAR TAB ================= */
+function CalTab({ records, plans, goLogOn, delRecord }) {
+  const [cursor, setCursor] = useState(() => { const d = new Date(); d.setDate(1); return d; });
+  const [sel, setSel] = useState(todayStr());
+
+  const year = cursor.getFullYear(), month = cursor.getMonth();
+  const first = new Date(year, month, 1);
+  const lead = (first.getDay() + 6) % 7;
+  const days = new Date(year, month + 1, 0).getDate();
+
+  const byDate = useMemo(() => {
+    const m = {};
+    records.forEach((r) => { (m[r.date] = m[r.date] || { s: false, c: false }); if (r.kind === "strength") m[r.date].s = true; else m[r.date].c = true; });
+    return m;
+  }, [records]);
+  const plannedDates = useMemo(() => new Set(plans.filter((p) => !p.done).map((p) => p.date)), [plans]);
+
+  const selRecords = records.filter((r) => r.date === sel);
+  const selPlans = plans.filter((p) => p.date === sel);
+
+  const cells = [];
+  for (let i = 0; i < lead; i++) cells.push(null);
+  for (let d = 1; d <= days; d++) cells.push(toStr(new Date(year, month, d)));
+
+  return (
+    <div className="fade">
+      <Section title="训练日历" icon={<CalendarDays size={16} color={C.sub} />}
+        right={
+          <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+            <button onClick={() => setCursor(new Date(year, month - 1, 1))} style={iconBtn}><ChevronLeft size={18} color={C.sub} /></button>
+            <span style={{ fontFamily: "'Barlow Semi Condensed',sans-serif", fontWeight: 700, fontSize: 15, minWidth: 78, textAlign: "center" }}>{year} · {month + 1}月</span>
+            <button onClick={() => setCursor(new Date(year, month + 1, 1))} style={iconBtn}><ChevronRight size={18} color={C.sub} /></button>
+          </div>
+        }>
+        <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 16, padding: 14 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 4, marginBottom: 6 }}>
+            {["一", "二", "三", "四", "五", "六", "日"].map((w) => (
+              <div key={w} style={{ textAlign: "center", fontSize: 11, color: C.faint }}>{w}</div>
+            ))}
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 4 }}>
+            {cells.map((cd, i) => {
+              if (!cd) return <div key={i} />;
+              const info = byDate[cd];
+              const isToday = cd === todayStr();
+              const isSel = cd === sel;
+              const planned = plannedDates.has(cd);
+              return (
+                <button key={i} onClick={() => setSel(cd)} className="day-cell" style={{
+                  aspectRatio: "1", borderRadius: 10, cursor: "pointer", position: "relative",
+                  background: isSel ? C.cardHi : "transparent",
+                  border: isSel ? `1.5px solid ${C.text}` : planned ? `1.5px dashed ${C.gold}88` : "1.5px solid transparent",
+                  color: isToday ? C.gold : C.text, display: "flex", flexDirection: "column",
+                  alignItems: "center", justifyContent: "center", gap: 3, fontSize: 13,
+                  fontFamily: "'Barlow Semi Condensed',sans-serif", fontWeight: isToday ? 800 : 500,
+                }}>
+                  {+cd.split("-")[2]}
+                  <div style={{ display: "flex", gap: 3, height: 5 }}>
+                    {info?.s && <span style={{ width: 5, height: 5, borderRadius: 5, background: C.strength }} />}
+                    {info?.c && <span style={{ width: 5, height: 5, borderRadius: 5, background: C.cardio }} />}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+          <div style={{ display: "flex", gap: 14, marginTop: 12, paddingTop: 12, borderTop: `1px solid ${C.line}`, fontSize: 11, color: C.sub }}>
+            <Legend c={C.strength} t="力量" /><Legend c={C.cardio} t="有氧" />
+            <span style={{ display: "flex", alignItems: "center", gap: 5 }}><span style={{ width: 10, height: 10, borderRadius: 3, border: `1.5px dashed ${C.gold}` }} />计划</span>
+          </div>
+        </div>
+      </Section>
+
+      <Section title={sel === todayStr() ? "今天" : fmtMD(sel)} icon={<Timer size={16} color={C.sub} />}
+        right={<button onClick={() => goLogOn(sel)} style={{ ...ghostBtn, padding: "6px 12px" }}><Plus size={13} /> 记录</button>}>
+        {selPlans.map((p) => (
+          <div key={p.id} style={{ background: C.card, border: `1px solid ${C.gold}44`, borderRadius: 10, padding: "9px 12px", marginBottom: 8, display: "flex", alignItems: "center", gap: 8 }}>
+            <Target size={14} color={C.gold} />
+            <span style={{ fontSize: 13, color: p.done ? C.faint : C.text, textDecoration: p.done ? "line-through" : "none" }}>{p.title}</span>
+            <span style={{ marginLeft: "auto", fontSize: 11, color: C.faint }}>计划</span>
+          </div>
+        ))}
+        {selRecords.length === 0 && selPlans.length === 0
+          ? <Empty text="这天空着。点上方按钮补一条记录。" />
+          : selRecords.map((r) => <RecordRow key={r.id} r={r} onDel={() => delRecord(r.id)} />)}
+      </Section>
+    </div>
+  );
+}
+
+const Legend = ({ c, t }) => (
+  <span style={{ display: "flex", alignItems: "center", gap: 5 }}><span style={{ width: 8, height: 8, borderRadius: 8, background: c }} />{t}</span>
+);
+
+/* ================= PLAN TAB ================= */
+function PlanTab({ plans, addPlan, togglePlan, togglePlanItem, delPlan }) {
+  const [title, setTitle] = useState("");
+  const [date, setDate] = useState(todayStr());
+  const [kind, setKind] = useState("strength");
+
+  const submit = () => {
+    if (!title.trim()) return;
+    addPlan({ title: title.trim(), date, kind });
+    setTitle("");
+  };
+
+  const sorted = [...plans].sort((a, b) => a.date.localeCompare(b.date));
+  const upcoming = sorted.filter((p) => !p.done && p.date >= todayStr());
+  const rest = sorted.filter((p) => p.done || p.date < todayStr());
+
+  return (
+    <div className="fade">
+      <Section title="新增计划" icon={<Plus size={16} color={C.sub} />}>
+        <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 14 }}>
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="训练安排，如 胸 + 三头 / 5km 慢跑" className="txt" />
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 10 }}>
+            <div>
+              <div style={{ fontSize: 11, color: C.faint, marginBottom: 5 }}>日期</div>
+              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="date-inp" style={{ width: "100%" }} />
+            </div>
+            <div>
+              <div style={{ fontSize: 11, color: C.faint, marginBottom: 5 }}>类型</div>
+              <div style={{ display: "flex", gap: 6 }}>
+                <button onClick={() => setKind("strength")} className="chip" style={{ flex: 1, borderColor: kind === "strength" ? C.strength : C.line, color: kind === "strength" ? C.strength : C.sub }}>力量</button>
+                <button onClick={() => setKind("cardio")} className="chip" style={{ flex: 1, borderColor: kind === "cardio" ? C.cardio : C.line, color: kind === "cardio" ? C.cardio : C.sub }}>有氧</button>
+              </div>
+            </div>
+          </div>
+          <button onClick={submit} style={{ ...primaryBtn(C.gold), marginTop: 12, color: "#1A1400" }}>加入计划</button>
+        </div>
+      </Section>
+
+      <Section title="即将进行" icon={<Target size={16} color={C.sub} />} right={<span style={{ fontSize: 12, color: C.faint }}>{upcoming.length}</span>}>
+        {upcoming.length === 0 ? <Empty text="还没排后面的训练。去「方案」页一键生成，或在上面手动加。" /> : upcoming.map((p) => <PlanRow key={p.id} p={p} onToggle={() => togglePlan(p.id)} onToggleItem={(i) => togglePlanItem(p.id, i)} onDel={() => delPlan(p.id)} />)}
+      </Section>
+
+      {rest.length > 0 && (
+        <Section title="已完成 / 已过期" icon={<Check size={16} color={C.sub} />}>
+          {rest.map((p) => <PlanRow key={p.id} p={p} onToggle={() => togglePlan(p.id)} onToggleItem={(i) => togglePlanItem(p.id, i)} onDel={() => delPlan(p.id)} />)}
+        </Section>
+      )}
+    </div>
+  );
+}
+
+function PlanRow({ p, onToggle, onToggleItem, onDel }) {
+  const accent = p.kind === "strength" ? C.strength : C.cardio;
+  const hasItems = p.items && p.items.length > 0;
+  const doneCount = hasItems ? p.items.filter((i) => i.done).length : 0;
+  return (
+    <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 12, padding: "11px 12px", marginBottom: 8, opacity: p.done ? 0.6 : 1 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
+        <button onClick={onToggle} style={{
+          width: 24, height: 24, borderRadius: 7, cursor: "pointer", flexShrink: 0,
+          border: `1.5px solid ${p.done ? accent : C.line}`, background: p.done ? accent : "transparent",
+          display: "grid", placeItems: "center",
+        }}>{p.done && <Check size={14} color="#0F1216" strokeWidth={3} />}</button>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 14, fontWeight: 600, textDecoration: p.done ? "line-through" : "none", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.title}</div>
+          <div style={{ fontSize: 11, color: C.faint, marginTop: 2, display: "flex", alignItems: "center", gap: 6 }}>
+            <span style={{ width: 6, height: 6, borderRadius: 6, background: accent }} />
+            {fmtMD(p.date)} · {p.kind === "strength" ? "力量" : "有氧"}{hasItems ? ` · ${doneCount}/${p.items.length}` : ""}
+          </div>
+        </div>
+        <button onClick={onDel} style={iconBtn}><Trash2 size={15} color={C.faint} /></button>
+      </div>
+      {hasItems && (
+        <div style={{ marginTop: 10, paddingLeft: 35, display: "flex", flexDirection: "column", gap: 8 }}>
+          {p.items.map((it, i) => (
+            <button key={i} onClick={() => onToggleItem(i)} style={{ background: "none", border: "none", cursor: "pointer", padding: 0, display: "flex", alignItems: "center", gap: 9, textAlign: "left" }}>
+              <span style={{ width: 17, height: 17, borderRadius: 5, flexShrink: 0, border: `1.5px solid ${it.done ? accent : C.line}`, background: it.done ? accent : "transparent", display: "grid", placeItems: "center" }}>
+                {it.done && <Check size={11} color="#0F1216" strokeWidth={3.5} />}
+              </span>
+              <span style={{ fontSize: 12.5, color: it.done ? C.faint : C.text, textDecoration: it.done ? "line-through" : "none" }}>{it.t}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ================= PROGRAM TAB ================= */
+function ProgramTab({ addPlan, setTab }) {
+  const [added, setAdded] = useState(null);
+  const add = (tpl) => {
+    addPlan({ title: tpl.title, kind: tpl.kind, date: todayStr(), items: tpl.items.map((t) => ({ t, done: false })) });
+    setAdded(tpl.key);
+    setTimeout(() => setAdded(null), 2500);
+  };
+  return (
+    <div className="fade">
+      <Section title="你的方案" icon={<ClipboardList size={16} color={C.sub} />}
+        right={<span style={{ fontSize: 11, fontWeight: 700, color: C.gold, background: C.strengthDim, border: `1px solid ${C.gold}55`, borderRadius: 12, padding: "3px 10px" }}>{PROGRAM.goal}</span>}>
+        <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 16 }}>
+          <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.7, color: C.text }}>{PROGRAM.summary}</p>
+          <div style={{ height: 1, background: C.line, margin: "14px 0" }} />
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {PROGRAM.points.map((pt, i) => (
+              <div key={i} style={{ display: "flex", gap: 10, fontSize: 12.5, color: C.sub, lineHeight: 1.5 }}>
+                <span style={{ color: C.strength, fontWeight: 700, fontFamily: "'Barlow Semi Condensed',sans-serif", flexShrink: 0, fontSize: 13 }}>{String(i + 1).padStart(2, "0")}</span>
+                <span>{pt}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Section>
+
+      <Section title="本周怎么排" icon={<CalendarDays size={16} color={C.sub} />}>
+        <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: "14px 16px", fontSize: 13, color: C.sub, lineHeight: 2 }}>
+          <div><b style={{ color: C.text }}>练 2 次</b> ── A ＋ B</div>
+          <div><b style={{ color: C.text }}>练 3 次</b> ── A ＋ 有氧 ＋ B</div>
+          <div><b style={{ color: C.text }}>练 4 次</b> ── A ＋ 有氧 ＋ B ＋ 有氧</div>
+          <div style={{ marginTop: 6, color: C.faint, fontSize: 12 }}>有空就练，A / B 交替，力量优先。</div>
+        </div>
+      </Section>
+
+      <Section title="训练模板" icon={<ListChecks size={16} color={C.sub} />} right={<span style={{ fontSize: 11, color: C.faint }}>一键加入今日计划</span>}>
+        {TEMPLATES.map((tpl) => {
+          const accent = tpl.kind === "strength" ? C.strength : C.cardio;
+          const on = added === tpl.key;
+          return (
+            <div key={tpl.key} style={{ background: C.card, border: `1px solid ${C.line}`, borderLeft: `3px solid ${accent}`, borderRadius: 12, padding: 14, marginBottom: 10 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
+                {tpl.kind === "strength" ? <Dumbbell size={16} color={accent} /> : <HeartPulse size={16} color={accent} />}
+                <span style={{ fontWeight: 700, fontSize: 14.5 }}>{tpl.title}</span>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 7, marginBottom: 12 }}>
+                {tpl.items.map((it, i) => (
+                  <div key={i} style={{ fontSize: 12.5, color: C.sub, display: "flex", gap: 8 }}>
+                    <span style={{ color: accent, fontWeight: 700 }}>·</span>{it}
+                  </div>
+                ))}
+              </div>
+              <button onClick={() => add(tpl)} style={{ ...ghostBtn, width: "100%", justifyContent: "center", borderColor: on ? accent : C.line, color: on ? accent : C.sub }}>
+                {on ? <><Check size={14} /> 已加入今日计划</> : <><Plus size={14} /> 加入今日计划</>}
+              </button>
+            </div>
+          );
+        })}
+      </Section>
+
+      <button onClick={() => setTab("plan")} style={{ ...ghostBtn, width: "100%", justifyContent: "center" }}>
+        去「计划」查看并打卡 <ChevronRight size={15} />
+      </button>
+    </div>
+  );
+}
+
+/* ================= BODY TAB ================= */
+function BodyTab({ body, addBody, delBody }) {
+  const [date, setDate] = useState(todayStr());
+  const [vals, setVals] = useState({});
+  const [pick, setPick] = useState("waist");
+
+  const setV = (k, v) => setVals((p) => ({ ...p, [k]: v }));
+  const submit = () => {
+    const entry = { date };
+    let any = false;
+    BODY_FIELDS.forEach((f) => { const n = parseFloat(vals[f.k]); if (!isNaN(n)) { entry[f.k] = n; any = true; } });
+    if (!any) return;
+    addBody(entry);
+    setVals({});
+  };
+
+  // sorted ascending for charts & deltas
+  const sorted = useMemo(() => [...body].sort((a, b) => a.date.localeCompare(b.date)), [body]);
+
+  const seriesFor = (k) => sorted.filter((e) => e[k] != null).map((e) => ({ date: fmtMD(e.date), v: e[k], raw: e.date }));
+
+  const summary = BODY_FIELDS.map((f) => {
+    const s = seriesFor(f.k);
+    if (!s.length) return null;
+    const latest = s[s.length - 1].v;
+    const prev = s.length > 1 ? s[s.length - 2].v : null;
+    const first = s[0].v;
+    return { ...f, latest, dPrev: prev == null ? null : latest - prev, dTotal: s.length > 1 ? latest - first : null };
+  }).filter(Boolean);
+
+  const weightSeries = seriesFor("weight");
+  const pickField = BODY_FIELDS.find((f) => f.k === pick) || BODY_FIELDS[1];
+  const pickSeries = seriesFor(pick);
+  const availMeasures = BODY_FIELDS.filter((f) => f.k !== "weight");
+
+  return (
+    <div className="fade">
+      <Section title="记录身体数据" icon={<Ruler size={16} color={C.sub} />}
+        right={<input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="date-inp" />}>
+        <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 14 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            {BODY_FIELDS.map((f) => (
+              <div key={f.k}>
+                <div style={{ fontSize: 11, color: C.faint, marginBottom: 5 }}>{f.label} <span style={{ color: C.line }}>·</span> {f.unit}</div>
+                <input type="number" inputMode="decimal" value={vals[f.k] || ""} onChange={(e) => setV(f.k, e.target.value)} placeholder="—" className="num" style={{ borderColor: vals[f.k] ? f.color + "88" : C.line }} />
+              </div>
+            ))}
+          </div>
+          <div style={{ fontSize: 11, color: C.faint, marginTop: 10, lineHeight: 1.5 }}>只填想记的即可，空着的不会保存。建议固定同一时间测（如早上空腹），数据更可比。</div>
+          <button onClick={submit} style={{ ...primaryBtn(C.gold), color: "#1A1400", marginTop: 12 }}>保存今日数据</button>
+        </div>
+      </Section>
+
+      {summary.length > 0 && (
+        <Section title="当前 & 变化" icon={<TrendingDown size={16} color={C.sub} />}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            {summary.map((s) => (
+              <div key={s.k} style={{ background: C.card, border: `1px solid ${C.line}`, borderLeft: `3px solid ${s.color}`, borderRadius: 12, padding: "11px 13px" }}>
+                <div style={{ fontSize: 11, color: C.sub, marginBottom: 5 }}>{s.label}</div>
+                <div style={{ display: "flex", alignItems: "baseline", gap: 3 }}>
+                  <span style={{ fontFamily: "'Barlow Semi Condensed',sans-serif", fontWeight: 800, fontSize: 26, color: C.text, lineHeight: 1 }}>{s.latest}</span>
+                  <span style={{ fontSize: 12, color: C.faint }}>{s.unit}</span>
+                </div>
+                <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
+                  <DeltaChip label="较上次" v={s.dPrev} unit={s.unit} />
+                  <DeltaChip label="累计" v={s.dTotal} unit={s.unit} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {weightSeries.length > 0 && (
+        <Section title="体重趋势" icon={<Scale size={16} color={C.gold} />} right={<span style={{ fontSize: 11, color: C.faint }}>{weightSeries.length} 次记录</span>}>
+          <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 16, padding: "16px 8px 8px", height: 220 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={weightSeries}>
+                <CartesianGrid strokeDasharray="3 3" stroke={C.line} vertical={false} />
+                <XAxis dataKey="date" tick={{ fill: C.faint, fontSize: 11 }} axisLine={{ stroke: C.line }} tickLine={false} />
+                <YAxis domain={["dataMin - 1", "dataMax + 1"]} tick={{ fill: C.faint, fontSize: 11 }} axisLine={false} tickLine={false} width={34} />
+                <Tooltip content={<Tooltp unit=" kg" />} />
+                <Line type="monotone" dataKey="v" name="体重" stroke={C.gold} strokeWidth={2.5} dot={{ r: 3, fill: C.gold }} activeDot={{ r: 5 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </Section>
+      )}
+
+      {availMeasures.some((f) => seriesFor(f.k).length > 0) && (
+        <Section title="围度趋势" icon={<Ruler size={16} color={C.sub} />}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
+            {availMeasures.map((f) => {
+              const has = seriesFor(f.k).length > 0;
+              return (
+                <button key={f.k} onClick={() => has && setPick(f.k)} disabled={!has} className="chip"
+                  style={{ borderColor: pick === f.k ? f.color : C.line, color: !has ? C.line : pick === f.k ? f.color : C.sub, cursor: has ? "pointer" : "default", opacity: has ? 1 : 0.5 }}>
+                  {f.label}
+                </button>
+              );
+            })}
+          </div>
+          {pickSeries.length > 0 ? (
+            <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 16, padding: "16px 8px 8px", height: 220 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={pickSeries}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={C.line} vertical={false} />
+                  <XAxis dataKey="date" tick={{ fill: C.faint, fontSize: 11 }} axisLine={{ stroke: C.line }} tickLine={false} />
+                  <YAxis domain={["dataMin - 2", "dataMax + 2"]} tick={{ fill: C.faint, fontSize: 11 }} axisLine={false} tickLine={false} width={30} />
+                  <Tooltip content={<Tooltp unit=" cm" />} />
+                  <Line type="monotone" dataKey="v" name={pickField.label} stroke={pickField.color} strokeWidth={2.5} dot={{ r: 3, fill: pickField.color }} activeDot={{ r: 5 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          ) : <Empty text="选一个有数据的围度看趋势。" />}
+        </Section>
+      )}
+
+      {body.length > 0 && (
+        <Section title="记录历史" icon={<CalendarDays size={16} color={C.sub} />}>
+          {sorted.slice().reverse().map((e) => (
+            <div key={e.id} style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 12, padding: "10px 13px", marginBottom: 8, display: "flex", alignItems: "center", gap: 10 }}>
+              <span style={{ fontFamily: "'Barlow Semi Condensed',sans-serif", fontWeight: 700, fontSize: 13, color: C.sub, minWidth: 42 }}>{fmtMD(e.date)}</span>
+              <div style={{ flex: 1, display: "flex", flexWrap: "wrap", gap: 10 }}>
+                {BODY_FIELDS.filter((f) => e[f.k] != null).map((f) => (
+                  <span key={f.k} style={{ fontSize: 12.5 }}>
+                    <span style={{ color: C.faint }}>{f.label} </span>
+                    <span style={{ fontFamily: "'Barlow Semi Condensed',sans-serif", fontWeight: 700, color: f.color }}>{e[f.k]}</span>
+                    <span style={{ color: C.faint, fontSize: 11 }}>{f.unit}</span>
+                  </span>
+                ))}
+              </div>
+              <button onClick={() => delBody(e.id)} style={iconBtn}><Trash2 size={14} color={C.faint} /></button>
+            </div>
+          ))}
+        </Section>
+      )}
+
+      {body.length === 0 && <Empty text="记录第一组体重 / 围度，这里会长出你的身材变化曲线。" big />}
+    </div>
+  );
+}
+
+function DeltaChip({ label, v, unit }) {
+  if (v == null) return null;
+  const flat = Math.abs(v) < 0.05;
+  const down = v < 0;
+  const c = flat ? C.faint : down ? C.cardio : C.strength;
+  const Icon = down ? TrendingDown : TrendingUp;
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 11, color: c, background: C.bg2, border: `1px solid ${C.line}`, borderRadius: 7, padding: "3px 7px" }}>
+      <span style={{ color: C.faint }}>{label}</span>
+      {!flat && <Icon size={12} />}
+      <span style={{ fontFamily: "'Barlow Semi Condensed',sans-serif", fontWeight: 700 }}>{v > 0 ? "+" : ""}{v.toFixed(1)}{unit}</span>
+    </span>
+  );
+}
+
+/* ================= STATS TAB ================= */
+function StatTab({ records, weekStart }) {
+  const strengthEx = useMemo(() => [...new Set(records.filter((r) => r.kind === "strength").map((r) => r.exercise))], [records]);
+  const [ex, setEx] = useState("");
+  useEffect(() => { if (!ex && strengthEx.length) setEx(strengthEx[0]); }, [strengthEx]);
+
+  const totalSessions = new Set(records.map((r) => r.date)).size;
+  const totalVol = records.filter((r) => r.kind === "strength").reduce((a, r) => a + r.sets.reduce((x, s) => x + s.weight * s.reps, 0), 0);
+  const totalKm = records.filter((r) => r.kind === "cardio").reduce((a, r) => a + (r.distance || 0), 0);
+
+  const weekly = useMemo(() => {
+    const arr = [];
+    for (let w = 7; w >= 0; w--) {
+      const start = addDays(weekStart, -7 * w);
+      const end = addDays(start, 7);
+      const days = new Set();
+      records.forEach((r) => { const d = parse(r.date); if (d >= start && d < end) days.add(r.date); });
+      arr.push({ label: `${start.getMonth() + 1}/${start.getDate()}`, count: days.size });
+    }
+    return arr;
+  }, [records, weekStart]);
+
+  const exData = useMemo(() => {
+    const byDate = {};
+    records.filter((r) => r.kind === "strength" && r.exercise === ex).forEach((r) => {
+      const mx = Math.max(...r.sets.map((s) => s.weight), 0);
+      const vol = r.sets.reduce((a, s) => a + s.weight * s.reps, 0);
+      const cur = byDate[r.date] || { max: 0, vol: 0 };
+      byDate[r.date] = { max: Math.max(cur.max, mx), vol: cur.vol + vol };
+    });
+    return Object.keys(byDate).sort().map((d) => ({ date: fmtMD(d), 最大重量: byDate[d].max, 容量: byDate[d].vol }));
+  }, [records, ex]);
+
+  const cardioData = useMemo(() => {
+    const byDate = {};
+    records.filter((r) => r.kind === "cardio").forEach((r) => {
+      const cur = byDate[r.date] || { km: 0, min: 0 };
+      byDate[r.date] = { km: cur.km + (r.distance || 0), min: cur.min + (r.duration || 0) };
+    });
+    return Object.keys(byDate).sort().map((d) => ({ date: fmtMD(d), 距离: +byDate[d].km.toFixed(1), 时长: byDate[d].min }));
+  }, [records]);
+
+  if (records.length === 0) return (
+    <div className="fade"><Empty text="记录几次训练后，这里会长出你的进步曲线。" big /></div>
+  );
+
+  return (
+    <div className="fade">
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 20 }}>
+        <LoadCard label="总训练次数" value={totalSessions} unit="次" accent={C.gold} />
+        <LoadCard label="累计容量" value={totalVol >= 1000 ? (totalVol / 1000).toFixed(1) : totalVol} unit={totalVol >= 1000 ? "t" : "kg"} accent={C.strength} />
+        <LoadCard label="累计跑量" value={totalKm.toFixed(1)} unit="km" accent={C.cardio} />
+      </div>
+
+      <Section title="每周训练频率" icon={<BarChart3 size={16} color={C.sub} />} right={<span style={{ fontSize: 11, color: C.faint }}>近 8 周</span>}>
+        <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 16, padding: "16px 8px 8px", height: 200 }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={weekly}>
+              <CartesianGrid strokeDasharray="3 3" stroke={C.line} vertical={false} />
+              <XAxis dataKey="label" tick={{ fill: C.faint, fontSize: 11 }} axisLine={{ stroke: C.line }} tickLine={false} />
+              <YAxis allowDecimals={false} tick={{ fill: C.faint, fontSize: 11 }} axisLine={false} tickLine={false} width={22} />
+              <Tooltip cursor={{ fill: C.cardHi }} content={<Tooltp unit=" 天" />} />
+              <Bar dataKey="count" radius={[5, 5, 0, 0]}>
+                {weekly.map((d, i) => <Cell key={i} fill={i === weekly.length - 1 ? C.gold : C.strength} />)}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </Section>
+
+      {strengthEx.length > 0 && (
+        <Section title="力量进步" icon={<Dumbbell size={16} color={C.strength} />}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
+            {strengthEx.map((e) => (
+              <button key={e} onClick={() => setEx(e)} className="chip" style={{ borderColor: ex === e ? C.strength : C.line, color: ex === e ? C.strength : C.sub }}>{e}</button>
+            ))}
+          </div>
+          <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 16, padding: "16px 8px 8px", height: 220 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={exData}>
+                <CartesianGrid strokeDasharray="3 3" stroke={C.line} vertical={false} />
+                <XAxis dataKey="date" tick={{ fill: C.faint, fontSize: 11 }} axisLine={{ stroke: C.line }} tickLine={false} />
+                <YAxis tick={{ fill: C.faint, fontSize: 11 }} axisLine={false} tickLine={false} width={30} />
+                <Tooltip content={<Tooltp />} />
+                <Line type="monotone" dataKey="最大重量" stroke={C.strength} strokeWidth={2.5} dot={{ r: 3, fill: C.strength }} activeDot={{ r: 5 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+          <div style={{ fontSize: 11, color: C.faint, textAlign: "center", marginTop: 8 }}>{ex} · 每次训练最大重量 (kg)</div>
+        </Section>
+      )}
+
+      {cardioData.length > 0 && (
+        <Section title="有氧趋势" icon={<HeartPulse size={16} color={C.cardio} />}>
+          <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 16, padding: "16px 8px 8px", height: 220 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={cardioData}>
+                <CartesianGrid strokeDasharray="3 3" stroke={C.line} vertical={false} />
+                <XAxis dataKey="date" tick={{ fill: C.faint, fontSize: 11 }} axisLine={{ stroke: C.line }} tickLine={false} />
+                <YAxis tick={{ fill: C.faint, fontSize: 11 }} axisLine={false} tickLine={false} width={26} />
+                <Tooltip content={<Tooltp />} />
+                <Line type="monotone" dataKey="距离" stroke={C.cardio} strokeWidth={2.5} dot={{ r: 3, fill: C.cardio }} activeDot={{ r: 5 }} unit=" km" />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+          <div style={{ fontSize: 11, color: C.faint, textAlign: "center", marginTop: 8 }}>每次有氧距离 (km)</div>
+        </Section>
+      )}
+    </div>
+  );
+}
+
+/* ---------- shared bits ---------- */
+const Empty = ({ text, big }) => (
+  <div style={{ background: C.card, border: `1px dashed ${C.line}`, borderRadius: 14, padding: big ? "48px 20px" : "26px 20px", textAlign: "center", color: C.faint, fontSize: 13 }}>{text}</div>
+);
+
+const iconBtn = { background: "none", border: "none", cursor: "pointer", padding: 4, display: "grid", placeItems: "center", borderRadius: 6 };
+const ghostBtn = { background: C.bg2, border: `1px solid ${C.line}`, color: C.sub, borderRadius: 9, padding: "8px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 };
+const primaryBtn = (c) => ({ width: "100%", background: c, border: "none", color: "#0F1216", borderRadius: 11, padding: "12px 0", fontSize: 15, fontWeight: 700, cursor: "pointer" });
+
+const css = `
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; }
+.fade { animation: fade .3s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.txt, .num { width: 100%; background: ${C.bg2}; border: 1px solid ${C.line}; border-radius: 9px; color: ${C.text}; font-size: 14px; padding: 10px 12px; outline: none; font-family: inherit; }
+.num { text-align: center; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 600; font-size: 15px; }
+.txt:focus, .num:focus { border-color: ${C.sub}; }
+.txt::placeholder, .num::placeholder { color: ${C.faint}; }
+.chip { background: ${C.bg2}; border: 1px solid ${C.line}; border-radius: 20px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all .12s; font-family: inherit; }
+.date-inp { background: ${C.bg2}; border: 1px solid ${C.line}; border-radius: 8px; color: ${C.text}; font-size: 12.5px; padding: 6px 10px; outline: none; font-family: inherit; color-scheme: dark; }
+.day-cell:hover { background: ${C.cardHi} !important; }
+input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: ${C.line}; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .fade { animation: none; } }
+`;
+
+
+createRoot(document.getElementById("root")).render(<App />);
+
+</script>
+</body>
+</html>
